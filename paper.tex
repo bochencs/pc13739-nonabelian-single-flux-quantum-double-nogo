@@ -86,17 +86,23 @@ incoherent errors proliferating pairs of a \emph{single} pure magnetic flux spec
 $(C, \mathbf{1})$ ($C \in \mathrm{Cl}(G)$) at maximal decoherence can ever produce $\rho_e$ as
 their bulk fixed point, accounting for all fusion sectors generated when non-Abelian fluxes fuse.
 
-In this partial result, we prove that the answer is \textbf{no} within two broad \emph{single-edge}
-local channel families for every finite non-Abelian group $G$ and every pure magnetic flux species
-$C \in \mathrm{Cl}(G)$---namely factorized single-edge left-shift channels $\mathcal{E}_\mu$ and
-factorized products of single-edge gauge-invariant CPTP channels---and that within single-edge
-left-shift channels a single pure flux species generates $\rho_e$ if and only if $G$ is cyclic.
-Because both single-edge obstructions also apply when all flux species are proliferated at once
-(Theorem~\ref{thm:main_nogo}(2) holds for $\mu = \mathrm{Unif}(G)$, and
-Theorem~\ref{thm:central_cg}(2) covers every factorized product of single-edge gauge-invariant
-channels), these families cannot separate single-species from all-species proliferation; multi-edge
-gauge-invariant local channels (such as ribbon pair-creation channels on multi-edge supports)
-remain open.
+In this partial result, we prove exact obstructions within two \emph{single-edge} local channel
+families for every finite non-Abelian group $G$ and every pure magnetic flux species
+$C \in \mathrm{Cl}(G)$: (i)~factorized single-edge left-shift channels $\mathcal{E}_\mu$ fail to
+produce $\rho_e$ whenever $\mu(1_G) > 0$ on any loop-free orientation (covering all $p \in (0, 1)$
+and the iterated fixed point $\mu_\infty = \mathrm{Unif}(\langle C \rangle)$), and for all
+$p \in (0, 1]$ (with the uniform bound $1 - \mu(C)/|G|$) at any vertex of out-degree~$1$; and
+(ii)~factorized products of single-edge gauge-invariant CPTP channels retain a strict
+Clebsch--Gordan plaquette purity excess over $\rho_e^{\mathrm{bulk}}$. Group-theoretically
+(Theorem~\ref{thm:group_fusion}(3)), a finite group $G$ possesses a conjugacy class $C$ with both
+$|C| = 1$ and $\langle C \rangle = G$ precisely when $G$ is cyclic, in which case the iterated
+single-edge left-shift fixed point $\mu_\infty = \mathrm{Unif}(G)$ reaches $\rho_e$ on the
+two-edge sphere digon (Theorem~\ref{thm:abelian_converse}). Because both single-edge obstructions
+also apply when all flux species are proliferated at once (Theorem~\ref{thm:main_nogo}(2) holds
+for $\mu = \mathrm{Unif}(G)$, and Theorem~\ref{thm:central_cg}(2) covers every factorized product
+of single-edge gauge-invariant channels), these families do not separate single-species from
+all-species proliferation; multi-edge gauge-invariant local channels (such as ribbon pair-creation
+channels on multi-edge supports) remain open.
 
 \subsection{Lattice Gauge Kinematics and Shortest-Ribbon Flux Channels}
 
@@ -243,17 +249,20 @@ P_{\mathrm{gauge}}) \ge |G|^{|E|-|V|} > 0$, and normalizing gives $\operatorname
 \end{enumerate}
 \end{theorem}
 
-\begin{remark}[Orientation dependence at $p = 1$ and multi-edge open problem]\label{rem:scope}
+\begin{remark}[Orientation dependence and multi-edge open problem]\label{rem:scope}
 Reversing an edge orientation via $|x_e\rangle \mapsto |x_e^{-1}\rangle$ conjugates left shifts
 $L_e^h$ into right shifts $R_e^{h^{-1}}$ rather than preserving the same left-shift channel, so
-the out-degree-$1$ hypothesis in Theorem~\ref{thm:main_nogo}(3b) is required at $p = 1$
-($\mu(1_G) = 0$). Indeed, for $G = D_4$, $C = \{s, r^2 s\}$, and $p = 1$ ($\mu = \frac{1}{2}
-\mathbf{1}_C$) on the parallel-oriented digon ($e_0, e_1 : 0 \to 1$) or a square lattice with
-alternating source and sink vertices, every shift is $s$ times a central element ($1$ or $r^2$)
-and the common left shift by $s$ on all edges leaving each source vertex is a vertex gauge
-transformation, giving $\operatorname{Tr}(A_v^{\mathbf{1}} \mathcal{E}_\mu(\rho_0)) = 1$ at every
-vertex rather than $\le 1 - \mu(C)/|G| = 7/8$. Moreover, Theorem~\ref{thm:main_nogo}(2) applies
-equally to all-species left-shift channels such as $\mu = \mathrm{Unif}(G)$ (giving
+the out-degree-$1$ hypothesis in Theorem~\ref{thm:main_nogo}(3b) is required both for the uniform
+bound $1 - \mu(C)/|G|$ even at $p < 1$ and for strict vertex violation at $p = 1$ ($\mu(1_G) = 0$).
+Indeed, for $G = D_4$, $C = \{s, r^2 s\}$, and $\mu_p = (1-p)\delta_1 + \frac{p}{2}\mathbf{1}_C$ on
+the parallel-oriented digon ($e_0, e_1 : 0 \to 1$, where vertex~$0$ has out-degree~$2$), the
+tail-vertex expectation equals $\operatorname{Tr}(A_0^{\mathbf{1}} \mathcal{E}_{\mu_p}(\rho_0)) =
+1 - p(1-p)$: at $p = 0.9$ this gives $0.91 > 1 - 0.9/8 = 0.8875$ (violating~\eqref{eq:bulk_uniform_bound}
+while still $< 1$ as guaranteed by~\eqref{eq:noncentral_viol}), and at $p = 1$ it equals $1$ at
+every vertex (and likewise on a square lattice with alternating source and sink vertices, where
+the common left shift by $s$ on all edges leaving each source vertex is a vertex gauge
+transformation). Moreover, Theorem~\ref{thm:main_nogo}(2) applies equally to all-species
+left-shift channels such as $\mu = \mathrm{Unif}(G)$ (giving
 $\operatorname{Tr}(A_{v_-}^{\mathbf{1}}\mathcal{E}_{\mathrm{Unif}(S_3)}(\rho_0)) = 1/2$ on the
 $S_3$ digon), and Theorem~\ref{thm:central_cg}(2) below covers every factorized product of
 single-edge gauge-invariant channels; hence separating single-species from all-species
