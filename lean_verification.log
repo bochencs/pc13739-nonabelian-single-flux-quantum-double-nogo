@@ -1,0 +1,20 @@
+$ lake env lean -DwarningAsError=true PC13739.lean
+'PC13739.nonabelian_center_index_ge_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PC13739.conjClass_card_one_iff_mem_center_and_charge_prob' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PC13739.conjClass_single_generates_and_singleton_iff_cyclic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PC13739.quantum_double_projector_properties' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PC13739.central_flux_channel_misses_noncentral_plaquette' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PC13739.noncentral_flux_channel_violates_vertex_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PC13739.single_flux_never_produces_rho_e' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PC13739.abelian_digon_uniform_flux_reaches_rho_e' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PC13739.d4_nonabelian_and_all_five_classes_proper_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PC13739.d4_kagome_maximal_noise_fixed_point_charge_violation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PC13739.orthogonal_pinching_absorbs_central_channel_and_contracts_purity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PC13739.nonabelian_irrep_fourth_moment_and_clebsch_gordan_excess' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PC13739.single_flux_never_produces_rho_e_full_noise_range' depends on axioms: [propext, Classical.choice, Quot.sound]

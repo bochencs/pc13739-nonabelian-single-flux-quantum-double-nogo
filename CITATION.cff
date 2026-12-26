@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software or proof artifact, please cite it as below."
+title: "No-Go Theorems for Single-Species Magnetic Flux Proliferation in Non-Abelian Quantum Doubles"
+authors:
+  - family-names: "Chen"
+    given-names: "Bo"
+    affiliation: "University of Hong Kong"
+type: software
+license: MIT
+keywords:
+  - "Kitaev quantum double"
+  - "non-Abelian topological order"
+  - "mixed-state topological phases"
+  - "magnetic flux proliferation"
+  - "Drinfeld center"
+  - "Lean 4"

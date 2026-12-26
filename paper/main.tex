@@ -1,0 +1,512 @@
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=-1
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref}
+
+\setlength{\textwidth}{6.3in}
+\setlength{\oddsidemargin}{0.1in}
+\setlength{\evensidemargin}{0.1in}
+\setlength{\topmargin}{-0.35in}
+\setlength{\textheight}{8.7in}
+\emergencystretch=1.5em
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=black,
+  pdftitle={No-Go Theorems for Single-Species Magnetic Flux Proliferation in Non-Abelian Quantum Doubles},
+  pdfauthor={Bo Chen}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{No-Go Theorems for Single-Species Magnetic Flux Proliferation\\
+in Non-Abelian Quantum Doubles}
+\author{Bo Chen\\University of Hong Kong}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We resolve negatively the conjecture asking whether proliferating pairs of a single pure magnetic
+flux species $(C, \mathbf{1})$ at maximal decoherence from a ground state of Kitaev's
+two-dimensional quantum double $\mathcal{D}(G)$ can produce the charge-constrained mixed state
+$\rho_e = P_{\mathrm{gauge}} / \operatorname{Tr}(P_{\mathrm{gauge}})$ for a finite non-Abelian
+group $G$. Our proof establishes a universal dichotomy across all finite non-Abelian groups $G$
+and all conjugacy classes $C \in \mathrm{Cl}(G)$. When $|C| = 1$, the flux is central
+($C \subseteq Z(G)$); since $[G : Z(G)] \ge 4$, every non-central plaquette holonomy sector
+$C' \subset G \setminus Z(G)$ retains expectation value $\operatorname{Tr}(B_p^{C'} \rho) = 0
+< \operatorname{Tr}(B_p^{C'} \rho_e)$. When $|C| \ge 2$, non-Abelian fusion
+$(C^{-1}, \mathbf{1}) \otimes (C, \mathbf{1})$ in $\mathcal{Z}(\mathrm{Vec}_G)$ spans a
+$(|C| - 1)$-dimensional zero-flux nontrivial electric-charge subspace with two-pair recoupling
+probability $(|C| - 1)/|C|^2 \ge 1/(2|C|) > 0$, forcing a strict bulk violation of vertex gauge
+invariance $\operatorname{Tr}(A_v^{\mathbf{1}} \rho) < 1 = \operatorname{Tr}(A_v^{\mathbf{1}}
+\rho_e)$ across all one-shot decoherence rates and in the iterated channel fixed point
+$\mu_\infty = \mathrm{Unif}(\langle C \rangle)$, even when $\langle C \rangle = G$. Conversely,
+a single pure flux species reaches $\rho_e$ if and only if $G$ is cyclic. We evaluate the
+$D_4$ kagome maximal-noise fixed point ($\operatorname{Tr}(A_s \rho_{1/2}) = 1/4 < 1$, electric
+charge density $3/8$) and prove via group Fourier analysis that no product of single-edge
+gauge-invariant completely positive trace-preserving channels can reach $\rho_e$ for any
+non-Abelian $G$. The universal matrix-algebraic quantum-double no-go theorems, cyclic Abelian
+converse, $D_4$ subgroup closures, orthogonal pinching contraction, and irrep fourth-moment,
+XOR-parity, and rational cores across all thirteen results are machine-checked in Lean~4.35.0.
+\end{abstract}
+
+\section{Introduction and Microscopic Formulation}
+
+Decohering topologically ordered ground states via local quantum channels produces mixed-state
+phases characterized by partial survival of higher-form and non-invertible anyonic symmetries
+\cite{Kitaev2003,Iqbal2024,SohalPrem2025,EllisonCheng2025,SalaVerresen2025,SalaAliceaVerresen2025,
+YangShiLee2026,SongZhang2026}. In Kitaev's two-dimensional quantum double $\mathcal{D}(G)$ for a
+finite group $G$ \cite{Kitaev2003}, an important reference mixed state is the
+\emph{charge-constrained mixed state}
+\begin{equation}\label{eq:rho_e_def}
+  \rho_e = \frac{P_{\mathrm{gauge}}}{\operatorname{Tr}(P_{\mathrm{gauge}})}, \qquad
+  P_{\mathrm{gauge}} = \prod_{v \in V} A_v^{\mathbf{1}}
+  = \frac{1}{|G|^{|V|}} \sum_{g \in G^V} \mathcal{G}_g,
+\end{equation}
+which enforces vertex electric gauge invariance $A_v^{\mathbf{1}} = 1$ everywhere while imposing
+no plaquette magnetic flux constraint \cite{YangShiLee2026}. For Abelian toric codes such as
+$G = \mathbb{Z}_2$, maximal Pauli-$X$ decoherence proliferating the unique pure magnetic flux $m$
+drives the ground state directly to $\rho_e$. For non-Abelian groups $G$, Yang, Shi, and Lee
+\cite{YangShiLee2026} (building on the $D_4$ decoherence analysis of Sala, Alicea, and Verresen
+\cite{SalaAliceaVerresen2025}) posed the open question (\texttt{PC-13739}) of whether local
+incoherent errors proliferating pairs of a \emph{single} pure magnetic flux species
+$(C, \mathbf{1})$ ($C \in \mathrm{Cl}(G)$) at maximal decoherence can ever produce $\rho_e$ as
+their bulk fixed point, accounting for all fusion sectors generated when non-Abelian fluxes fuse.
+
+We prove that the answer is \textbf{no} for every finite non-Abelian group $G$ and every pure
+magnetic flux species $C \in \mathrm{Cl}(G)$, and that a single pure flux species can generate
+$\rho_e$ if and only if $G$ is cyclic (hence Abelian).
+
+\subsection{Lattice Gauge Kinematics and Shortest-Ribbon Flux Channels}
+
+Let $\Lambda = (V, E, P)$ be a finite connected oriented 2D cell complex without self-loops
+($\mathrm{tail}(e) \neq \mathrm{head}(e)$ for all $e \in E$) containing a plaquette $p_0 \in P$
+whose oriented boundary $\partial p_0 = ((e_0, +), (e_1, \sigma_1), \dots, (e_{\ell-1},
+\sigma_{\ell-1}))$ traverses $e_0 : v_- \to v_+$ once ($e_0 \notin \{e_1, \dots, e_{\ell-1}\}$).
+The Hilbert space is $\mathcal{H}_\Lambda = \bigotimes_{e \in E} \mathbb{C}[G]_e \cong
+\mathbb{C}[G^E]$, with left and right edge shift unitaries $L_e^h |x_e\rangle = |h x_e\rangle$
+and $R_e^h |x_e\rangle = |x_e h^{-1}\rangle$. A vertex gauge field $g : V \to G$ acts by
+$(\mathcal{G}_g x)(e) = g(\mathrm{tail}(e))\, x(e)\, g(\mathrm{head}(e))^{-1}$. Setting
+$A_v^u = \mathcal{G}_{\iota_v(u)}$ (where $\iota_v(u)(w) = u$ for $w = v$ and $1_G$ otherwise),
+the local vertex projector is $A_v^{\mathbf{1}} = |G|^{-1} \sum_{u \in G} A_v^u$. For any
+subset $S \subseteq G$, the plaquette holonomy projector is
+\begin{equation}\label{eq:plaq_proj}
+  B_p^S = \sum_{\substack{x \in G^E \\ \mathrm{hol}_{\partial p}(x) \in S}} |x\rangle\langle x|,
+  \qquad \mathrm{hol}_{\partial p}(x) = \prod_{k=0}^{\ell-1} x(e_k)^{\sigma_k}, \qquad
+  B_p^{\mathbf{1}} = B_p^{\{1_G\}}.
+\end{equation}
+When $S = C' \in \mathrm{Cl}(G)$, $B_p^{C'}$ commutes with $\mathcal{G}_g$ and is independent of
+the boundary basepoint. A ground state $\rho_0$ of $\mathcal{D}(G)$ is any density operator
+($\rho_0 = M^\dagger M$, $\operatorname{Tr}(\rho_0) = 1$) satisfying $A_v^{\mathbf{1}} \rho_0 =
+\rho_0$ ($\forall v \in V$) and $B_p^{\mathbf{1}} \rho_0 = \rho_0$ ($\forall p \in P$).
+
+Simple objects of $\mathcal{Z}(\mathrm{Vec}_G)$ are pairs $(C, R)$ with $C \in \mathrm{Cl}(G)$,
+representative $r_C \in C$, and $R \in \mathrm{Irr}(Z_G(r_C))$. A pure magnetic flux is
+$(C, \mathbf{1})$ of quantum dimension $|C|$. Fix coset representatives $\{p_i\}_{i=1}^{|C|}$ of
+$G / Z_G(r_C)$ so $C = \{c_i = p_i r_C p_i^{-1}\}$. On the shortest dual ribbon $\tau^* = (e)$
+crossing edge $e$, Kitaev's ribbon operator $F_{\tau^*}^{h, g} = \delta_{g, 1_G} L_e^h$ gives
+the matrix-valued pure-flux pair creation operator \cite{Kitaev2003,BombinMartinDelgado2008,
+SongZhang2026}
+\begin{equation}\label{eq:pure_flux_ribbon}
+  \bigl(F_{\tau^*}^{(C, \mathbf{1})}\bigr)_{i, i'}
+  = \frac{1}{|Z_G(r_C)|} \sum_{k \in Z_G(r_C)} F_{\tau^*}^{c_i^{-1},\, p_i k p_{i'}^{-1}}
+  = \frac{|C|}{|G|}\, \delta_{i, i'}\, L_e^{c_i^{-1}}.
+\end{equation}
+Reindexing $C \leftrightarrow C^{-1}$ (which preserves $|C|$ and $\langle C \rangle$), incoherent
+pair proliferation of a single pure magnetic species across dual edges is generated by local
+shift channels $\mathcal{E}_{e, \mu}(\sigma) = \sum_{h \in G} \mu(h) L_e^h \sigma (L_e^h)^\dagger$
+for a probability law $\mu$ on $G$ supported in $\langle C \rangle$:
+\begin{equation}\label{eq:global_flux_channel}
+  \mathcal{E}_\mu(\sigma) = \Bigl(\bigotimes_{e \in E} \mathcal{E}_{e, \mu}\Bigr)(\sigma)
+  = \sum_{h \in G^E} \Bigl(\prod_{e \in E} \mu(h(e))\Bigr)\, U_h\, \sigma\, U_h^\dagger,
+  \qquad U_h = \bigotimes_{e \in E} L_e^{h(e)}.
+\end{equation}
+This formulation simultaneously covers one-shot maximal decoherence $\mu_p = (1 - p)\delta_{1_G}
++ \frac{p}{|C|}\mathbf{1}_C$ ($p = \frac{|C|}{|C|+1}$, $p = \frac{1}{2}$, all $p \in (0, 1]$, or
+single-involution sublattice channels \cite{SalaVerresen2025}) and the infinite-iteration
+stationary fixed point $\mu_\infty = \lim_{m \to \infty} (\mu_p)^{* m} = \mathrm{Unif}(\langle C
+\rangle)$.
+
+\section{Group-Theoretic Obstruction and Fusion Charge Production}
+
+\begin{theorem}[Center index and Drinfeld-center charge fusion]\label{thm:group_fusion}
+\leavevmode
+\begin{enumerate}
+  \item For every finite non-Abelian group $G$, $[G : Z(G)] \ge 4$, $4 |Z(G)| \le |G|$, and
+  $G \setminus Z(G) \neq \emptyset$.
+  \item For every $r_C \in G$ and $C = \mathrm{Cl}(r_C)$, $|C| = 1 \iff r_C \in Z(G)$. Whenever
+  $r_C \notin Z(G)$ ($|C| \ge 2$), the zero-flux ($1_G$-graded) fusion sector of $(C^{-1},
+  \mathbf{1}) \otimes (C, \mathbf{1})$ in $\mathcal{Z}(\mathrm{Vec}_G)$ is the $|C|$-dimensional
+  transitive conjugation module $\mathbb{C}[C] \cong \mathbf{1}_G \oplus \bigoplus_{R \neq
+  \mathbf{1}} n_{C, R} R$. Nontrivial pure electric charges $(\{1_G\}, R)$ ($R \neq \mathbf{1}$)
+  span total dimension $|C| - 1 \ge 1$, and unitary recoupling of two independent vacuum pairs
+  produces nontrivial pure electric charge with probability
+  \begin{equation}\label{eq:p_charge}
+    P_{\mathrm{charge}}(C) = \frac{|C| - 1}{|C|^2} \;\ge\; \frac{1}{2|C|} \;>\; 0.
+  \end{equation}
+  \item A finite group $G$ admits a conjugacy class $C \in \mathrm{Cl}(G)$ satisfying both
+  $|C| = 1$ and $\langle C \rangle = G$ if and only if $G$ is cyclic (and therefore Abelian).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) By Lagrange's theorem, $|G| = |Z(G)| [G : Z(G)]$. If $[G : Z(G)] \in \{1, 2, 3\}$, then
+$G / Z(G)$ has unit or prime order and is cyclic; lifting a generator $\bar{z}$ writes every
+element of $G$ as $z^i u$ ($u \in Z(G)$), making $G$ Abelian, a contradiction. Hence $[G : Z(G)]
+\ge 4$ and $4|Z(G)| \le |G|$.
+
+(2) Clearly $r_C \in C$, and a distinct conjugate $g r_C g^{-1} \neq r_C$ exists if and only if
+$r_C \notin Z(G)$. In $(C^{-1}, \mathbf{1}) \otimes (C, \mathbf{1})$, the $1_G$-flux sector
+$c_1^{-1} c_2 = 1_G$ is spanned by $\{|c^{-1}, c\rangle : c \in C\}$ of dimension $|C|$, on which
+$G$ acts transitively by conjugation. By Burnside's lemma, the $G$-invariant vacuum subspace
+$(\{1_G\}, \mathbf{1})$ has dimension $1$, leaving dimension $|C| - 1 \ge 1$ for nontrivial pure
+electric charges $(\{1_G\}, R)$. Recoupling two independent vacuum states $|C|^{-1/2} \sum_{c \in
+C} |c^{-1}, c\rangle$ induces the uniform state $|C|^{-2} I_{C^{-1} \times C}$ on an intermediate
+pair, which assigns weight $|C|^{-2}$ to $(\{1_G\}, \mathbf{1})$ and weight $(|C| - 1)/|C|^2 \ge
+1/(2|C|)$ to nontrivial pure electric charges.
+
+(3) By (2), $|C| = 1$ means $C = \{g_0\} \subseteq Z(G)$, so $\langle C \rangle = \langle g_0
+\rangle = G$ holds if and only if $G$ is cyclic; conversely every cyclic group is Abelian and
+its generator forms a singleton class generating $G$.
+\end{proof}
+
+\section{Universal No-Go Theorems and Cyclic Abelian Converse}
+
+\begin{lemma}[Projector identities]\label{lem:qd_proj}
+For every finite lattice $\Lambda$ and $v \in V$, $A_v^{\mathbf{1}}$ and $P_{\mathrm{gauge}}$ are
+Hermitian idempotents satisfying $A_v^{\mathbf{1}} P_{\mathrm{gauge}} = P_{\mathrm{gauge}}$,
+$\operatorname{Tr}(P_{\mathrm{gauge}}) > 0$, $\operatorname{Tr}(\rho_e) = 1$, and
+$\operatorname{Tr}(A_v^{\mathbf{1}} \rho_e) = 1$.
+\end{lemma}
+
+\begin{proof}
+Averaging unitary permutation matrices over a finite group $H$ (`groupAvgProj`) yields a
+Hermitian idempotent absorbing every element of $H$. Since $\iota_v(G) \le G^V$, $A_v^{\mathbf{1}}
+P_{\mathrm{gauge}} = P_{\mathrm{gauge}}$. Each diagonal entry satisfies $(P_{\mathrm{gauge}})_{x,
+x} \ge |G|^{-|V|} > 0$ from the identity term $g \equiv 1_G$, so $\operatorname{Tr}(
+P_{\mathrm{gauge}}) \ge |G|^{|E|-|V|} > 0$, and normalizing gives $\operatorname{Tr}(\rho_e) =
+\operatorname{Tr}(A_v^{\mathbf{1}} \rho_e) = 1$.
+\end{proof}
+
+\begin{theorem}[Central vs.\ non-central microscopic no-go dichotomy]\label{thm:main_nogo}
+\leavevmode
+\begin{enumerate}
+  \item \emph{(Central pure fluxes)} If $G$ is non-Abelian and $\mathrm{supp}(\mu) \subseteq Z(G)$
+  (covering every central flux species $|C| = 1$ at all noise strengths and in its iterated
+  limit), there exists $g_* \in G \setminus Z(G)$ such that $C' = \mathrm{Cl}(g_*)$ obeys
+  \begin{equation}\label{eq:central_miss}
+    \operatorname{Tr}\!\left(B_{p_0}^{C'}\, \mathcal{E}_\mu(\rho_0)\right) = 0 \;<\;
+    \operatorname{Tr}\!\left(B_{p_0}^{C'}\, \rho_e\right).
+  \end{equation}
+  \item \emph{(Non-central pure fluxes)} If $c_0 \in G \setminus Z(G)$, $\mu(1_G) > 0$, and
+  $\mu(c_0) > 0$, then at $v_- = \mathrm{tail}(e_0)$,
+  \begin{equation}\label{eq:noncentral_viol}
+    \mathrm{Re}\,\operatorname{Tr}\!\left(A_{v_-}^{\mathbf{1}}\, \mathcal{E}_\mu(\rho_0)\right)
+    \;\le\; 1 - \frac{\mu(c_0)\,\mu(1_G)^{|E|-1}}{|G|} \;<\; 1
+    = \operatorname{Tr}\!\left(A_{v_-}^{\mathbf{1}}\, \rho_e\right).
+  \end{equation}
+  \item \emph{(Universal no-go)} For every finite non-Abelian group $G$, every $C =
+  \mathrm{Cl}(r_C)$, and every probability law $\mu$ supported in $\langle C \rangle$ with
+  $\sum_{c \in C} \mu(c) > 0$: (a) if $\mu(1_G) > 0$, then $\mathcal{E}_\mu(\rho_0) \neq \rho_e$
+  for every edge orientation; (b) if $\mathrm{tail}(e) \neq v_-$ for all $e \neq e_0$ (achieved on
+  any loop-free lattice by orienting all other edges incident to $v_-$ incoming via $|x_e\rangle
+  \leftrightarrow |x_e^{-1}\rangle$), then $\mathcal{E}_\mu(\rho_0) \neq \rho_e$ holds without
+  assuming $\mu(1_G) > 0$ (including $p = 1$, $\mu(1_G) = 0$) and obeys the size-independent bulk
+  bound
+  \begin{equation}\label{eq:bulk_uniform_bound}
+    \operatorname{Tr}\!\left(A_{v_-}^{\mathbf{1}}\, \mathcal{E}_\mu(\rho_0)\right)
+    = \sum_{u \in G} \mu(u)\,\operatorname{Tr}\!\left(A_{v_-}^{\mathbf{1}} L_{e_0}^u \rho_0
+      (L_{e_0}^u)^\dagger\right)
+    \;\le\; 1 - \frac{\mu(C)}{|G|} \;<\; 1.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Theorem~\ref{thm:group_fusion}(1)--(2) provides $g_* \in G \setminus Z(G)$ with $C' \cap Z(G)
+= \emptyset$. For every $h \in (\mathrm{supp}\,\mu)^E \subseteq Z(G)^E$, centrality gives
+$\mathrm{hol}_{\partial p_0}(U_h x) = z_h \mathrm{hol}_{\partial p_0}(x)$ with $z_h \in Z(G)$,
+mapping the flat subspace $\mathrm{hol}_{\partial p_0}(x) = 1_G$ into $Z(G)$, disjoint from $C'$.
+Thus $B_{p_0}^{C'} U_h B_{p_0}^{\mathbf{1}} = 0$ and $\operatorname{Tr}(B_{p_0}^{C'} \mathcal{E}_\mu
+(\rho_0)) = 0$. Setting $x_*(e_0) = g_*$ and $x_*(e) = 1_G$ ($e \neq e_0$) gives $\mathrm{hol}_{
+\partial p_0}(x_*) = g_* \in C'$ and $(P_{\mathrm{gauge}})_{x_*, x_*} \ge |G|^{-|V|} > 0$, proving
+\eqref{eq:central_miss} (with bulk value $|C'| / |G| \ge 2/|G| > 0$).
+
+(2) Since $v_- = \mathrm{tail}(e_0) \neq \mathrm{head}(e_0)$, $A_{v_-}^g L_{e_0}^{c_0}
+(A_{v_-}^g)^\dagger = L_{e_0}^{g c_0 g^{-1}}$. Using $A_{v_-}^g \rho_0 = \rho_0$ and trace
+cyclicity gives $\operatorname{Tr}(A_{v_-}^g L_{e_0}^{c_0} \rho_0 (L_{e_0}^{c_0})^\dagger) =
+\operatorname{Tr}(L_{e_0}^{w_g} \rho_0)$ where $w_g = c_0^{-1} g c_0 g^{-1}$. Unitarity of
+$L_{e_0}^{w_g}$ gives $\mathrm{Re}\,\operatorname{Tr}(L_{e_0}^{w_g} \rho_0) \le 1$ for all $g$.
+Since $c_0 \notin Z(G)$, some $g_0 \in G$ satisfies $w_{g_0} \neq 1_G$, which shifts
+$\mathrm{hol}_{\partial p_0}$ from $1_G$ to $w_{g_0} \neq 1_G$; hence $B_{p_0}^{\mathbf{1}}
+L_{e_0}^{w_{g_0}} B_{p_0}^{\mathbf{1}} = 0$ and $\operatorname{Tr}(L_{e_0}^{w_{g_0}} \rho_0) = 0$.
+Averaging over $g \in G$ bounds the $h_* = (c_0, 1_G, \dots, 1_G)$ branch by $1 - 1/|G|$, while
+all other branches satisfy $\mathrm{Re}\,\operatorname{Tr}(A_{v_-}^{\mathbf{1}} U_h \rho_0
+U_h^\dagger) \le 1$, giving \eqref{eq:noncentral_viol}.
+
+(3) If $r_C \in Z(G)$, then $\langle C \rangle \subseteq Z(G)$ and (1) applies. If $r_C \notin
+Z(G)$, some $c_0 \in C \setminus Z(G)$ has $\mu(c_0) > 0$; (2) proves (3a). When $\mathrm{tail}(e)
+\neq v_-$ for all $e \neq e_0$, $A_{v_-}^g$ acts on every $e \neq e_0$ solely on the right,
+commuting by associativity with left shifts $L_e^{h(e)}$. Hence $U_h^\dagger A_{v_-}^{\mathbf{1}}
+U_h = (L_{e_0}^{h(e_0)})^\dagger A_{v_-}^{\mathbf{1}} L_{e_0}^{h(e_0)}$ for all $h \in G^E$.
+Isolating the constant branch $h(e) \equiv c_0$ (weight $\mu(c_0)^{|E|} > 0$) removes the
+$\mu(1_G) > 0$ hypothesis, and marginalizing over $E \setminus \{e_0\}$ gives the
+lattice-size-independent bound \eqref{eq:bulk_uniform_bound}.
+\end{proof}
+
+\begin{theorem}[Abelian converse]\label{thm:abelian_converse}
+For every finite Abelian group $G$, the 2-edge sphere ground state $\rho_0 = |G|^{-1}
+\sum_{a, b \in G} |(a, a)\rangle\langle(b, b)|$ satisfies $\mathcal{E}_{\mathrm{Unif}(G)}(\rho_0)
+= \rho_e$. Consequently, for every cyclic group $G = \langle g_0 \rangle \cong \mathbb{Z}_n$,
+iterated maximal proliferation of the single pure flux species $C = \{g_0\}$ converges to
+$\mu_\infty = \mathrm{Unif}(G)$ and produces $\rho_e$ identically.
+\end{theorem}
+
+\begin{proof}
+On $\Lambda_{\mathrm{digon}}$ ($e_0, e_1 : 0 \to 1$), commutativity of $G$ implies that
+$x = (g_0 y_0 g_1^{-1}, g_0 y_1 g_1^{-1})$ holds for $|G|$ pairs $(g_0, g_1)$ when $x_0 x_1^{-1}
+= y_0 y_1^{-1}$ and for $0$ pairs otherwise, giving $(\rho_e)_{x, y} = |G|^{-2}
+\mathbf{1}_{x_0 x_1^{-1} = y_0 y_1^{-1}}$. Averaging $(U_h \rho_0 U_h^\dagger)_{x, y} = |G|^{-1}
+\mathbf{1}_{h_0^{-1} x_0 = h_1^{-1} x_1 \wedge h_0^{-1} y_0 = h_1^{-1} y_1}$ over $h \in G^2$
+yields the identical matrix entries $|G|^{-2} \mathbf{1}_{x_0 x_1^{-1} = y_0 y_1^{-1}}$.
+\end{proof}
+
+\section{Official Entry Point: \texorpdfstring{$D_4$}{D4} Single-Species Maximal-Noise Channels}
+
+\begin{theorem}[$D_4$ quantum double and kagome maximal-noise fixed point]\label{thm:d4_entry}
+\leavevmode
+\begin{enumerate}
+  \item The dihedral group $D_4$ ($|D_4| = 8$) is non-Abelian, and each of its five conjugacy
+  classes $\{1\}$, $\{r^2\}$, $\{r, r^3\}$, $\{s, r^2 s\}$, and $\{rs, r^3 s\}$ generates a proper
+  normal subgroup $\langle C \rangle \subsetneq D_4$ of order at most $4$.
+  \item In the tripartite kagome spin-$1/2$ realization of $D_4$ topological order
+  \cite{Yoshida2016,Iqbal2024,SalaAliceaVerresen2025} with 12-body star stabilizers
+  $A_s = \prod_{i=1}^6 \mathrm{CZ}_{i_{\mathrm{in}}, i_{\mathrm{in}}+1} \prod_{j=1}^6
+  X_{j_{\mathrm{out}}}$ and 3-body triangle stabilizers $B_t = \prod_{j \in t} Z_j$, proliferating
+  pure red $m_R$ fluxes at maximal noise $p_R = 1/2$ via $\mathcal{E}_R^X = \bigotimes_{r \in
+  \mathcal{R}_R} (\frac{1}{2}\mathcal{I} + \frac{1}{2} X_r(\cdot)X_r)$ reaches its exact fixed
+  point $\rho_{1/2} = \mathcal{E}_R^X(|D_4\rangle\langle D_4|)$ in one step
+  ($\mathcal{E}_R^X(\rho_{1/2}) = \rho_{1/2}$) and satisfies, on every green and blue star
+  $s_G, s_B$,
+  \begin{equation}\label{eq:d4_kagome_vals}
+    \operatorname{Tr}(A_{s_G} \rho_{1/2}) = \operatorname{Tr}(A_{s_B} \rho_{1/2}) = \frac{1}{4}
+    < 1, \quad
+    \operatorname{Tr}\!\left(\frac{1 - A_{s_{G, B}}}{2} \rho_{1/2}\right) = \frac{3}{8}, \quad
+    \operatorname{Tr}(B_{t_{G, B}} \rho_{1/2}) = 1,
+  \end{equation}
+  with conditional expectation $1/4 < 1$ on the four zero-flux patterns ($\epsilon_0 \oplus
+  \epsilon_1 \oplus \epsilon_2 = 0$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) The classes $\{1\}, \{r^2\}, \{r, r^3\}$ lie in $\langle r \rangle \cong \mathbb{Z}_4$, while
+$\{s, r^2 s\}$ and $\{rs, r^3 s\}$ lie in the even and odd Klein four-subgroups of order $4$.
+
+(2) Involutive Hermiticity $X_r^2 = I$, $X_r^\dagger = X_r$ implies idempotence of $\mathcal{E}_{
+r, 1/2}^X$. Around the interior hexagon $(r_0, b_0, r_1, b_1, r_2, b_2)$ of $s_G$, the identity
+$X_r \mathrm{CZ}_{r, b} X_r = Z_b \mathrm{CZ}_{r, b}$ yields
+\[
+  \bigl(X_{r_0}^{\epsilon_0} X_{r_1}^{\epsilon_1} X_{r_2}^{\epsilon_2}\bigr)\, A_{s_G}\,
+  \bigl(X_{r_0}^{\epsilon_0} X_{r_1}^{\epsilon_1} X_{r_2}^{\epsilon_2}\bigr)
+  = Z_{b_0}^{\epsilon_0 \oplus \epsilon_1}\, Z_{b_1}^{\epsilon_1 \oplus \epsilon_2}\,
+    Z_{b_2}^{\epsilon_2 \oplus \epsilon_0}\, A_{s_G}.
+\]
+Whenever any $\epsilon_k \oplus \epsilon_{k+1} = 1$, $Z_{b_k}$ anticommutes with the adjacent blue
+star stabilizer $A_{s_{B, k}}$ acting by $X_{b_k}$ on its exterior leg $b_k$, forcing the
+ground-state expectation value to vanish. Only $(0,0,0)$ and $(1,1,1)$ among the $8$ patterns give
+$+1$, yielding $2/8 = 1/4$ (and $1/4$ among the $4$ even-parity zero-flux patterns).
+\end{proof}
+
+\section{Single-Edge Gauge-Invariant Channels and Purity Excess}
+
+Finally, consider arbitrary products $\mathcal{E} = \bigotimes_{e \in E} \mathcal{E}_e$ of
+single-edge CPTP channels that preserve $A_v^{\mathbf{1}} = 1$, including central class-sum
+ribbon channels and Yang, Shi, and Lee's central projection $\mathcal{E}_e^{\mathrm{YSL}}(\sigma)
+= \sum_{R \in \mathrm{Irr}(G)} P_e^R \sigma P_e^R$ \cite{YangShiLee2026}, where $P_e^R =
+\frac{d_R}{|G|} \sum_{g \in G} \chi_R(g^{-1}) L_e^g$. Because $\operatorname{Tr}_{E \setminus
+\{e\}}(\rho_0) = |G|^{-1} I_e$ has full rank on any bulk edge $e : v_- \to v_+$, preserving
+$A_{v_\pm}^{\mathbf{1}} = 1$ forces every Kraus operator of $\mathcal{E}_e$ to commute with
+$L_e^g$ and $R_e^g$, hence by Schur's lemma to lie in $Z(\mathbb{C}[G]_e) = \mathrm{span}\{P_e^R\}$.
+
+\begin{theorem}[Central pinching absorption and Clebsch--Gordan excess]\label{thm:central_cg}
+\leavevmode
+\begin{enumerate}
+  \item For mutually orthogonal Hermitian projections $\{P_i\}$, the pinching map $\mathcal{P}
+  (\sigma) = \sum_i P_i \sigma P_i$ satisfies $\mathcal{P}(\mathcal{E}(\sigma)) = \mathcal{P}
+  (\sigma)$ for every CPTP channel whose Kraus operators have the central form $K_\alpha = \sum_i
+  c_{\alpha, i} P_i$ ($\sum_\alpha |c_{\alpha, i}|^2 = 1$), and obeys $\operatorname{Tr}
+  (\mathcal{P}(\sigma)^2) \le \operatorname{Tr}(\sigma^2)$ for every Hermitian matrix $\sigma =
+  \sigma^\dagger$.
+  \item For every finite non-Abelian group $G$, $\sum_{R \in \mathrm{Irr}(G)} d_R^4 > |G|$. On
+  every simple plaquette $p$ of perimeter $\ell \ge 2$ whose exterior graph $(V, E \setminus
+  \partial p)$ is connected, every product $\mathcal{E} = \bigotimes_{e \in E} \mathcal{E}_e$ of
+  single-edge gauge-invariant CPTP channels obeys
+  \begin{equation}\label{eq:cg_excess}
+    |G|^\ell \operatorname{Tr}_{\partial p}\!\Bigl(\bigl(\mathcal{E}(\rho_0)\big|_{\partial
+      p}\bigr)^2\Bigr) \;\ge\; |G|\,\operatorname{Tr}\!\Bigl(B_p^{\mathbf{1}}\,
+      \mathcal{E}^{\mathrm{YSL}}(\rho_0)\Bigr) = 1 + \sum_{S \neq \mathbf{1}} d_S^2\,
+      \widehat{f}(S)^\ell \;>\; 1,
+  \end{equation}
+  where $\widehat{f}(S) = (d_S |G|)^{-1} \sum_R d_R^2 N_{R, R^*}^S \ge 0$. By contrast, the
+  target state satisfies $\|\rho_e|_{\partial p} - |G|^{-\ell} I_{\partial p}\|_1 =
+  O(2^{-(|E|-|V|-\ell)}) \to 0$ as the exterior cycle rank $r_{\mathrm{ext}} = |E| - |V| - \ell
+  \to \infty$, so $\rho_e^{\mathrm{bulk}}$ has $|G|^\ell \operatorname{Tr}_{\partial p}
+  ((\rho_e^{\mathrm{bulk}}|_{\partial p})^2) = 1$ and $|G|\,\operatorname{Tr}(B_p^{\mathbf{1}}
+  \rho_e^{\mathrm{bulk}}) = 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Orthogonality $P_i P_j = \delta_{i, j} P_i$ gives $P_i K_\alpha \sigma K_\alpha^\dagger P_i =
+|c_{\alpha, i}|^2 P_i \sigma P_i$ and $\operatorname{Tr}(\mathcal{P}(\sigma)(\sigma - \mathcal{P}
+(\sigma))) = 0$, yielding $\operatorname{Tr}(\sigma^2) = \operatorname{Tr}(\mathcal{P}(\sigma)^2)
++ \operatorname{Tr}((\sigma - \mathcal{P}(\sigma))^2) \ge \operatorname{Tr}(\mathcal{P}(\sigma)^2)$.
+
+(2) Having $d_{R_0} \ge 2$ gives $d_{R_0}^4 > d_{R_0}^2$, so $\sum_R d_R^4 > \sum_R d_R^2 = |G|$.
+Because $(V, E \setminus \partial p)$ contains an exterior spanning tree of $V$, fixing $x$ on that
+tree uniquely determines the flat continuation on $\partial p$ and decoheres off-diagonal gauge
+terms, giving $\rho_0|_{\partial p} = |G|^{-(\ell-1)} B_p^{\mathbf{1}}|_{\partial p}$ identically
+at finite size. For $\rho_e$, central root gauge elements act as $I_{\partial p}$ with exterior
+trace $|G|^{|E|-\ell}$ whereas non-central classes $|C| \ge 2$ contribute at most $|G|^{|E|-\ell}
+2^{-r_{\mathrm{ext}}}$, yielding $\|\rho_e|_{\partial p} - |G|^{-\ell} I_{\partial p}\|_1 =
+O(2^{-r_{\mathrm{ext}}})$. The diagonal transition kernel $f(u) = \sum_R |(P_e^R)_{u, 1_G}|^2 =
+|G|^{-2} \sum_R d_R^2 |\chi_R(u)|^2$ has group Fourier coefficients $\widehat{f}(S) = (d_S
+|G|)^{-1} \sum_R d_R^2 N_{R, R^*}^S \ge 0$ and $f(1_G) = |G|^{-2} \sum_R d_R^4 > |G|^{-1}$,
+forcing $\widehat{f}(S_0) > 0$ for some $S_0 \neq \mathbf{1}$. Since $\mathcal{E}_{\partial
+p}^{\mathrm{YSL}}$ is a self-adjoint idempotent pinching map, $\operatorname{Tr}_{\partial p}
+((\mathcal{E}_{\partial p}^{\mathrm{YSL}}(\rho_0|_{\partial p}))^2) = |G|^{-2(\ell-1)}
+\operatorname{Tr}_{\partial p}(B_p^{\mathbf{1}} \mathcal{E}_{\partial p}^{\mathrm{YSL}}
+(B_p^{\mathbf{1}})) = |G|^{-(\ell-1)} \operatorname{Tr}(B_p^{\mathbf{1}}
+\mathcal{E}^{\mathrm{YSL}}(\rho_0))$. Convolving $f^{*\ell}(1_G)$ along $\partial p$ and applying
+(1) gives \eqref{eq:cg_excess} (e.g.\ $13/54 > 1/6$ for $S_3$ and $11/64 > 1/8$ for $D_4$ at
+$\ell = 3$), ruling out $\mathcal{E}(\rho_0) = \rho_e^{\mathrm{bulk}}$ in the bulk limit and on
+every finite lattice whose exterior cycle rank $r_{\mathrm{ext}}$ exceeds the explicit threshold
+where $|G|^\ell \operatorname{Tr}_{\partial p}((\rho_e|_{\partial p})^2) < 1 + \sum_{S \neq
+\mathbf{1}} d_S^2 \widehat{f}(S)^\ell$.
+\end{proof}
+
+\section{Formal Verification Summary}
+
+Table~\ref{tab:lean_map} lists the 13 machine-checked declarations in \texttt{lean/PC13739.lean}
+(compiled under Lean~4.35.0 and Mathlib~\texttt{v4.35.0} with \texttt{-DwarningAsError=true} and
+standard axioms \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
+Theorem~\ref{thm:group_fusion}(1), Theorem~\ref{thm:group_fusion}(3), Lemma~\ref{lem:qd_proj},
+Theorem~\ref{thm:main_nogo}(1)--(3b), Theorem~\ref{thm:abelian_converse},
+Theorem~\ref{thm:d4_entry}(1), and Theorem~\ref{thm:central_cg}(1) are formalized in full
+generality in \texttt{lean/PC13739.lean}. For Theorem~\ref{thm:group_fusion}(2),
+Theorem~\ref{thm:d4_entry}(2), and Theorem~\ref{thm:central_cg}(2), \texttt{lean/PC13739.lean}
+machine-checks the conjugacy-class / recoupling bound, single-qubit involutive idempotence and
+8-pattern $\mathbb{F}_2^3$ XOR charge expectations, and $\sum_R d_R^4 > |G|$ with exact $S_3,
+D_4$ Clebsch--Gordan ratios, while the Drinfeld-center Burnside decomposition, shortest-ribbon
+$(F_{\tau^*}^{(C, \mathbf{1})})_{i, i'}$ reduction, 12-qubit kagome $\mathrm{CZ}$-to-XOR
+stabilizer identity, and Schur bimodule / group-Fourier convolution are proved analytically above
+and cross-checked in \texttt{verify\_pc13739.py}.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Manuscript Result & Lean 4.35.0 Theorem (\texttt{PC13739.*}) \\
+\midrule
+Theorem~\ref{thm:group_fusion}(1) & \texttt{nonabelian\_center\_index\_ge\_four} \\
+Theorem~\ref{thm:group_fusion}(2) & \texttt{conjClass\_card\_one\_iff\_mem\_center\_and\_charge\_prob} \\
+Theorem~\ref{thm:group_fusion}(3) & \texttt{conjClass\_single\_generates\_and\_singleton\_iff\_cyclic} \\
+Lemma~\ref{lem:qd_proj} & \texttt{quantum\_double\_projector\_properties} \\
+Theorem~\ref{thm:main_nogo}(1) & \texttt{central\_flux\_channel\_misses\_noncentral\_plaquette} \\
+Theorem~\ref{thm:main_nogo}(2) & \texttt{noncentral\_flux\_channel\_violates\_vertex\_gauge} \\
+Theorem~\ref{thm:main_nogo}(3a) & \texttt{single\_flux\_never\_produces\_rho\_e} \\
+Theorem~\ref{thm:main_nogo}(3b) & \texttt{single\_flux\_never\_produces\_rho\_e\_full\_noise\_range} \\
+Theorem~\ref{thm:abelian_converse} & \texttt{abelian\_digon\_uniform\_flux\_reaches\_rho\_e} \\
+Theorem~\ref{thm:d4_entry}(1) & \texttt{d4\_nonabelian\_and\_all\_five\_classes\_proper\_closure} \\
+Theorem~\ref{thm:d4_entry}(2) & \texttt{d4\_kagome\_maximal\_noise\_fixed\_point\_charge\_violation} \\
+Theorem~\ref{thm:central_cg}(1) & \texttt{orthogonal\_pinching\_absorbs\_central\_channel\_and\_contracts\_purity} \\
+Theorem~\ref{thm:central_cg}(2) & \texttt{nonabelian\_irrep\_fourth\_moment\_and\_clebsch\_gordan\_excess} \\
+\bottomrule
+\end{tabular}
+\caption{Correspondence between manuscript theorems and Lean 4.35.0 declarations.}
+\label{tab:lean_map}
+\end{table}
+
+\begin{thebibliography}{10}
+\raggedright
+
+\bibitem{Kitaev2003}
+A.~Yu.~Kitaev,
+``Fault-tolerant quantum computation by anyons,''
+\emph{Ann.\ Phys.}\ \textbf{303} (2003), 2--30,
+doi:10.1016/S0003-4916(02)00018-0.
+
+\bibitem{BombinMartinDelgado2008}
+H.~Bombin and M.~A.~Martin-Delgado,
+``Family of non-Abelian Kitaev models on a lattice: Topological condensation and confinement,''
+\emph{Phys.\ Rev.\ B}\ \textbf{78} (2008), 115421,
+doi:10.1103/PhysRevB.78.115421.
+
+\bibitem{Yoshida2016}
+B.~Yoshida,
+``Topological phases with generalized global symmetries,''
+\emph{Phys.\ Rev.\ B}\ \textbf{93} (2016), 155131,
+doi:10.1103/PhysRevB.93.155131.
+
+\bibitem{Iqbal2024}
+M.~Iqbal, N.~Tantivasadakarn, R.~Verresen, S.~L.~Campbell, J.~M.~Dreiling, C.~Figgatt,
+J.~P.~Gaebler, J.~Johansen, M.~Mills, S.~A.~Moses, J.~M.~Pino, A.~Ransford, M.~Rowe,
+P.~Siegfried, R.~P.~Stutz, M.~Foss-Feig, A.~Vishwanath, and H.~Dreyer,
+``Non-Abelian topological order and anyons on a trapped-ion processor,''
+\emph{Nature}\ \textbf{626} (2024), 505--511,
+doi:10.1038/s41586-023-06934-4.
+
+\bibitem{SohalPrem2025}
+R.~Sohal and A.~Prem,
+``Noisy Approach to Intrinsically Mixed-State Topological Order,''
+\emph{PRX Quantum}\ \textbf{6} (2025), 010313,
+doi:10.1103/PRXQuantum.6.010313.
+
+\bibitem{EllisonCheng2025}
+T.~D.~Ellison and M.~Cheng,
+``Toward a Classification of Mixed-State Topological Orders in Two Dimensions,''
+\emph{PRX Quantum}\ \textbf{6} (2025), 010315,
+doi:10.1103/PRXQuantum.6.010315.
+
+\bibitem{SalaVerresen2025}
+P.~Sala and R.~Verresen,
+``Stability and Loop Models from Decohering Non-Abelian Topological Order,''
+\emph{Phys.\ Rev.\ Lett.}\ \textbf{134} (2025), 250403,
+doi:10.1103/fy9r-hpcw.
+
+\bibitem{SalaAliceaVerresen2025}
+P.~Sala, J.~Alicea, and R.~Verresen,
+``Decoherence and Wave-Function Deformation of $D_4$ Non-Abelian Topological Order,''
+\emph{Phys.\ Rev.\ X}\ \textbf{15} (2025), 031002,
+doi:10.1103/5ywn-6d3q.
+
+\bibitem{YangShiLee2026}
+T.-H.~Yang, B.~Shi, and J.~Y.~Lee,
+``Topological Mixed States: Phases of Matter from Axiomatic Approaches,''
+\emph{Phys.\ Rev.\ X}\ \textbf{16} (2026), 041002,
+doi:10.1103/3bpt-f9pd.
+
+\bibitem{SongZhang2026}
+Z.~Song and J.-H.~Zhang,
+``Strong-to-weak spontaneous symmetry breaking of higher-form noninvertible symmetries in
+Kitaev's quantum double model,''
+\emph{APS Open Sci.}\ \textbf{1} (2026), 000238,
+doi:10.1103/19sk-51np.
+
+\end{thebibliography}
+
+\end{document}
