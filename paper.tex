@@ -16,8 +16,11 @@
   linkcolor=black,
   citecolor=black,
   urlcolor=black,
-  pdftitle={No-Go Theorems for Single-Species Magnetic Flux Proliferation in Non-Abelian Quantum Doubles},
-  pdfauthor={Bo Chen}
+  pdftitle={Single-Edge Obstructions to Magnetic Flux Proliferation in Non-Abelian Quantum Doubles},
+  pdfauthor={},
+  pdftitle={},
+  pdfcreator={},
+  pdfproducer={}
 }
 
 \newtheorem{theorem}{Theorem}
@@ -29,7 +32,7 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\title{No-Go Theorems for Single-Species Magnetic Flux Proliferation\\
+\title{Single-Edge Obstructions to Magnetic Flux Proliferation\\
 in Non-Abelian Quantum Doubles}
 \author{Bo Chen\\University of Hong Kong}
 \date{}
@@ -38,28 +41,26 @@ in Non-Abelian Quantum Doubles}
 \maketitle
 
 \begin{abstract}
-We resolve negatively the conjecture asking whether proliferating pairs of a single pure magnetic
-flux species $(C, \mathbf{1})$ at maximal decoherence from a ground state of Kitaev's
-two-dimensional quantum double $\mathcal{D}(G)$ can produce the charge-constrained mixed state
-$\rho_e = P_{\mathrm{gauge}} / \operatorname{Tr}(P_{\mathrm{gauge}})$ for a finite non-Abelian
-group $G$. Our proof establishes a universal dichotomy across all finite non-Abelian groups $G$
-and all conjugacy classes $C \in \mathrm{Cl}(G)$. When $|C| = 1$, the flux is central
-($C \subseteq Z(G)$); since $[G : Z(G)] \ge 4$, every non-central plaquette holonomy sector
-$C' \subset G \setminus Z(G)$ retains expectation value $\operatorname{Tr}(B_p^{C'} \rho) = 0
-< \operatorname{Tr}(B_p^{C'} \rho_e)$. When $|C| \ge 2$, non-Abelian fusion
-$(C^{-1}, \mathbf{1}) \otimes (C, \mathbf{1})$ in $\mathcal{Z}(\mathrm{Vec}_G)$ spans a
-$(|C| - 1)$-dimensional zero-flux nontrivial electric-charge subspace with two-pair recoupling
-probability $(|C| - 1)/|C|^2 \ge 1/(2|C|) > 0$, forcing a strict bulk violation of vertex gauge
-invariance $\operatorname{Tr}(A_v^{\mathbf{1}} \rho) < 1 = \operatorname{Tr}(A_v^{\mathbf{1}}
-\rho_e)$ across all one-shot decoherence rates and in the iterated channel fixed point
-$\mu_\infty = \mathrm{Unif}(\langle C \rangle)$, even when $\langle C \rangle = G$. Conversely,
-a single pure flux species reaches $\rho_e$ if and only if $G$ is cyclic. We evaluate the
+We establish exact partial-result obstructions for the open problem (\texttt{PC-13739}) asking
+whether local incoherent proliferation of pairs of a single pure magnetic flux species
+$(C, \mathbf{1})$ from a ground state of Kitaev's two-dimensional quantum double $\mathcal{D}(G)$
+can produce the charge-constrained mixed state $\rho_e = P_{\mathrm{gauge}} / \operatorname{Tr}
+(P_{\mathrm{gauge}})$ for a finite non-Abelian group $G$. Specifically, we prove no-go theorems
+for two natural single-edge channel families across all finite non-Abelian groups $G$ and all
+conjugacy classes $C \in \mathrm{Cl}(G)$: (i) factorized single-edge left-shift channels
+$\mathcal{E}_\mu = \bigotimes_{e \in E} \mathcal{E}_{e, \mu}$ (at every $p \in (0, 1)$ and in the
+iterated fixed point $\mu_\infty = \mathrm{Unif}(\langle C \rangle)$ for arbitrary loop-free
+orientations, and also at $p = 1$ at any vertex of out-degree~$1$), and (ii) factorized products
+$\mathcal{E} = \bigotimes_{e \in E} \mathcal{E}_e$ of single-edge gauge-invariant completely
+positive trace-preserving channels, which retain a strict Clebsch--Gordan plaquette purity excess
+over $\rho_e^{\mathrm{bulk}}$. We also prove the cyclic Abelian converse and evaluate the exact
 $D_4$ kagome maximal-noise fixed point ($\operatorname{Tr}(A_s \rho_{1/2}) = 1/4 < 1$, electric
-charge density $3/8$) and prove via group Fourier analysis that no product of single-edge
-gauge-invariant completely positive trace-preserving channels can reach $\rho_e$ for any
-non-Abelian $G$. The universal matrix-algebraic quantum-double no-go theorems, cyclic Abelian
-converse, $D_4$ subgroup closures, orthogonal pinching contraction, and irrep fourth-moment,
-XOR-parity, and rational cores across all thirteen results are machine-checked in Lean~4.35.0.
+charge density $3/8$). We state explicitly what remains open: both single-edge obstructions also
+apply when all flux species are proliferated simultaneously (e.g.\ $\mu = \mathrm{Unif}(G)$), so
+separating single-species from all-species proliferation requires multi-edge gauge-invariant local
+channels (such as longer ribbon pair-creation channels), which are not covered here. All thirteen
+matrix-algebraic, group-theoretic, pinching, and exact rational cores are machine-checked in
+Lean~4.35.0.
 \end{abstract}
 
 \section{Introduction and Microscopic Formulation}
@@ -85,9 +86,17 @@ incoherent errors proliferating pairs of a \emph{single} pure magnetic flux spec
 $(C, \mathbf{1})$ ($C \in \mathrm{Cl}(G)$) at maximal decoherence can ever produce $\rho_e$ as
 their bulk fixed point, accounting for all fusion sectors generated when non-Abelian fluxes fuse.
 
-We prove that the answer is \textbf{no} for every finite non-Abelian group $G$ and every pure
-magnetic flux species $C \in \mathrm{Cl}(G)$, and that a single pure flux species can generate
-$\rho_e$ if and only if $G$ is cyclic (hence Abelian).
+In this partial result, we prove that the answer is \textbf{no} within two broad \emph{single-edge}
+local channel families for every finite non-Abelian group $G$ and every pure magnetic flux species
+$C \in \mathrm{Cl}(G)$---namely factorized single-edge left-shift channels $\mathcal{E}_\mu$ and
+factorized products of single-edge gauge-invariant CPTP channels---and that within single-edge
+left-shift channels a single pure flux species generates $\rho_e$ if and only if $G$ is cyclic.
+Because both single-edge obstructions also apply when all flux species are proliferated at once
+(Theorem~\ref{thm:main_nogo}(2) holds for $\mu = \mathrm{Unif}(G)$, and
+Theorem~\ref{thm:central_cg}(2) covers every factorized product of single-edge gauge-invariant
+channels), these families cannot separate single-species from all-species proliferation; multi-edge
+gauge-invariant local channels (such as ribbon pair-creation channels on multi-edge supports)
+remain open.
 
 \subsection{Lattice Gauge Kinematics and Shortest-Ribbon Flux Channels}
 
@@ -217,14 +226,14 @@ P_{\mathrm{gauge}}) \ge |G|^{|E|-|V|} > 0$, and normalizing gives $\operatorname
     \;\le\; 1 - \frac{\mu(c_0)\,\mu(1_G)^{|E|-1}}{|G|} \;<\; 1
     = \operatorname{Tr}\!\left(A_{v_-}^{\mathbf{1}}\, \rho_e\right).
   \end{equation}
-  \item \emph{(Universal no-go)} For every finite non-Abelian group $G$, every $C =
+  \item \emph{(Single-edge left-shift no-go)} For every finite non-Abelian group $G$, every $C =
   \mathrm{Cl}(r_C)$, and every probability law $\mu$ supported in $\langle C \rangle$ with
-  $\sum_{c \in C} \mu(c) > 0$: (a) if $\mu(1_G) > 0$, then $\mathcal{E}_\mu(\rho_0) \neq \rho_e$
-  for every edge orientation; (b) if $\mathrm{tail}(e) \neq v_-$ for all $e \neq e_0$ (achieved on
-  any loop-free lattice by orienting all other edges incident to $v_-$ incoming via $|x_e\rangle
-  \leftrightarrow |x_e^{-1}\rangle$), then $\mathcal{E}_\mu(\rho_0) \neq \rho_e$ holds without
-  assuming $\mu(1_G) > 0$ (including $p = 1$, $\mu(1_G) = 0$) and obeys the size-independent bulk
-  bound
+  $\sum_{c \in C} \mu(c) > 0$: (a) if $\mu(1_G) > 0$ (covering every $p \in (0, 1)$ and the
+  iterated fixed point $\mu_\infty = \mathrm{Unif}(\langle C \rangle)$), then $\mathcal{E}_\mu
+  (\rho_0) \neq \rho_e$ for every loop-free edge orientation; (b) under the out-degree-$1$
+  orientation hypothesis $\mathrm{tail}(e) \neq v_-$ for all $e \neq e_0$, $\mathcal{E}_\mu
+  (\rho_0) \neq \rho_e$ holds without assuming $\mu(1_G) > 0$ (including $p = 1$, $\mu(1_G) = 0$)
+  and obeys the size-independent bulk bound
   \begin{equation}\label{eq:bulk_uniform_bound}
     \operatorname{Tr}\!\left(A_{v_-}^{\mathbf{1}}\, \mathcal{E}_\mu(\rho_0)\right)
     = \sum_{u \in G} \mu(u)\,\operatorname{Tr}\!\left(A_{v_-}^{\mathbf{1}} L_{e_0}^u \rho_0
@@ -233,6 +242,23 @@ P_{\mathrm{gauge}}) \ge |G|^{|E|-|V|} > 0$, and normalizing gives $\operatorname
   \end{equation}
 \end{enumerate}
 \end{theorem}
+
+\begin{remark}[Orientation dependence at $p = 1$ and multi-edge open problem]\label{rem:scope}
+Reversing an edge orientation via $|x_e\rangle \mapsto |x_e^{-1}\rangle$ conjugates left shifts
+$L_e^h$ into right shifts $R_e^{h^{-1}}$ rather than preserving the same left-shift channel, so
+the out-degree-$1$ hypothesis in Theorem~\ref{thm:main_nogo}(3b) is required at $p = 1$
+($\mu(1_G) = 0$). Indeed, for $G = D_4$, $C = \{s, r^2 s\}$, and $p = 1$ ($\mu = \frac{1}{2}
+\mathbf{1}_C$) on the parallel-oriented digon ($e_0, e_1 : 0 \to 1$) or a square lattice with
+alternating source and sink vertices, every shift is $s$ times a central element ($1$ or $r^2$)
+and the common left shift by $s$ on all edges leaving each source vertex is a vertex gauge
+transformation, giving $\operatorname{Tr}(A_v^{\mathbf{1}} \mathcal{E}_\mu(\rho_0)) = 1$ at every
+vertex rather than $\le 1 - \mu(C)/|G| = 7/8$. Moreover, Theorem~\ref{thm:main_nogo}(2) applies
+equally to all-species left-shift channels such as $\mu = \mathrm{Unif}(G)$ (giving
+$\operatorname{Tr}(A_{v_-}^{\mathbf{1}}\mathcal{E}_{\mathrm{Unif}(S_3)}(\rho_0)) = 1/2$ on the
+$S_3$ digon), and Theorem~\ref{thm:central_cg}(2) below covers every factorized product of
+single-edge gauge-invariant channels; hence separating single-species from all-species
+proliferation via multi-edge gauge-invariant local channels remains open.
+\end{remark}
 
 \begin{proof}
 (1) Theorem~\ref{thm:group_fusion}(1)--(2) provides $g_* \in G \setminus Z(G)$ with $C' \cap Z(G)
